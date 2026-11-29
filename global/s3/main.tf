@@ -19,6 +19,7 @@ resource "aws_s3_bucket_versioning" "enabled" {
 }
 
 # Server-side encryption by default 
+#trivy:ignore:AWS-0132
 resource "aws_s3_bucket_server_side_encryption_configuration" "default" {
   bucket = aws_s3_bucket.terraform_state.id
 

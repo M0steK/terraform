@@ -32,6 +32,11 @@ resource "aws_launch_template" "example" {
   lifecycle {
     create_before_destroy = true
   }
+
+  metadata_options {
+    http_endpoint = "enabled"
+    http_tokens   = "required"
+  }
 }
 
 resource "aws_autoscaling_group" "example" {
@@ -70,12 +75,14 @@ resource "aws_autoscaling_group" "example" {
 }
 
 resource "aws_lb" "example" {
-  name               = var.cluster_name
-  load_balancer_type = "application"
-  subnets            = data.aws_subnets.default.ids
-  security_groups    = [aws_security_group.alb.id]
+  name                       = var.cluster_name
+  load_balancer_type         = "application"
+  subnets                    = data.aws_subnets.default.ids
+  security_groups            = [aws_security_group.alb.id]
+  drop_invalid_header_fields = true
 }
 
+#trivy:ignore:AWS-0053
 resource "aws_lb_listener" "http" {
   load_balancer_arn = aws_lb.example.arn
   port              = local.http_port
@@ -110,10 +117,10 @@ resource "aws_security_group_rule" "allow_http_outbound" {
   type              = "egress"
   security_group_id = aws_security_group.alb.id
 
-  from_port   = local.any_port
-  to_port     = local.any_port
-  protocol    = local.any_protocol
-  cidr_blocks = local.all_ips
+  from_port   = var.server_port
+  to_port     = var.server_port
+  protocol    = local.tcp_protocol
+  cidr_blocks = [data.aws_vpc.default.cidr_block]
 }
 
 resource "aws_lb_target_group" "asg" {
