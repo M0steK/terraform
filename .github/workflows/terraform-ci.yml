@@ -1,0 +1,67 @@
+name: Terraform CI & Security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    name: Format & Validate
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dir:
+          - global/s3
+          - global/iam
+          - stage/data-stores/mysql
+          - stage/services/webserver-cluster
+          - prod/data-stores/mysql
+          - prod/services/webserver-cluster
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Check formatting
+        if: matrix.dir =='global/iam'
+        run: terraform fmt -check -recursive
+
+      - name: Terraform Init
+        working-directory: ${{ matrix.dir }}
+        run: terraform init -backend=false
+
+      - name: Terraform Validate
+        working-directory: ${{ matrix.dir }}
+        run: terraform validate
+
+  lint-and-security:
+    name: TFlint & security scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup TFlint
+        uses: terraform-linters/setup-tflint@v4
+
+      - name: Init TFlint
+        run: tflint --init
+
+      - name: Run TFlint
+        run: tflint --recursive
+
+      - name: Run IaC Sec Scan
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: config
+          scan-ref: .
+          format: table
+          exit-code: "1"
+          severity: HIGH,CRITICAL

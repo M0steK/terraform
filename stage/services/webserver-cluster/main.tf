@@ -5,6 +5,9 @@ provider "aws" {
 module "webserver_cluster" {
   source = "../../../modules/services/webserver-cluster"
 
+  ami         = "ami-0989fb15ce71ba39e"
+  server_text = "New server text"
+
   cluster_name           = "webserver-stage"
   db_remote_state_bucket = "terraform-state-bucket-mostek-2026"
   db_remote_state_key    = "stage/data-stores/mysql/terraform.tfstate"

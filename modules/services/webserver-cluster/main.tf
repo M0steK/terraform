@@ -18,12 +18,13 @@ resource "aws_security_group" "instance" {
 }
 
 resource "aws_launch_template" "example" {
-  image_id               = "ami-0989fb15ce71ba39e"
+  image_id               = var.ami
   instance_type          = var.instance_type
   vpc_security_group_ids = [aws_security_group.instance.id]
 
   user_data = base64encode(templatefile("${path.module}/user-data.sh", {
     server_port = var.server_port
+    server_text = var.server_text
     db_address  = data.terraform_remote_state.db.outputs.address
     db_port     = data.terraform_remote_state.db.outputs.port
   }))

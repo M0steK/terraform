@@ -1,11 +1,12 @@
-variable "user_names" {
-  description = "Create IAM users with these names"
-  type        = list(string)
-  default     = ["neo", "trinity", "morpheus"]
-}
+variable "users" {
+  description = "Map of IAM users and their role assignments"
+  type = map(object({
+    role = string
+  }))
 
-variable "give_neo_cloudwatch_full_access" {
-  description = "If true, neo gets full access to CloudWatch"
-  type        = bool
-  default     = false
+  default = {
+    "cloud-admin"  = { role = "admin" }
+    "sec-auditor"  = { role = "auditor" }
+    "dev-engineer" = { role = "developer" }
+  }
 }

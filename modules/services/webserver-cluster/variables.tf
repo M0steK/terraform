@@ -45,4 +45,14 @@ variable "enable_autoscaling" {
   type        = bool
 }
 
+variable "ami" {
+  description = "The AMI to run in the cluster"
+  type        = string
+  default     = "ami-0989fb15ce71ba39e"
+}
 
+variable "server_text" {
+  description = "The text the web server displays"
+  type        = string
+  default     = "Hello World"
+}
