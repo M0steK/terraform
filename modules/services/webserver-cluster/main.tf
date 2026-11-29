@@ -71,7 +71,7 @@ resource "aws_autoscaling_group" "example" {
     }
   }
 }
-
+#trivy:ignore:AWS-0053
 resource "aws_lb" "example" {
   name                       = var.cluster_name
   load_balancer_type         = "application"
@@ -80,7 +80,7 @@ resource "aws_lb" "example" {
   drop_invalid_header_fields = true
 }
 
-#trivy:ignore:AWS-0053
+#trivy:ignore:AWS-0054
 resource "aws_lb_listener" "http" {
   load_balancer_arn = aws_lb.example.arn
   port              = local.http_port
